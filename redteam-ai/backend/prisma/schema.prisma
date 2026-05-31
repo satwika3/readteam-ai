@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// In Prisma v6, we configure datasource inside schema.prisma.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int                @id @default(autoincrement())
+  email            String             @unique
+  name             String?
+  password_hash    String
+  role             String             @default("USER")
+  trainingSessions TrainingSession[]
+  passwordAnalyses PasswordAnalysis[]
+  created_at       DateTime           @default(now())
+}
+
+model TrainingSession {
+  id              Int      @id @default(autoincrement())
+  user_id         Int
+  user            User     @relation(fields: [user_id], references: [id])
+  session_type    String
+  risk_score      Int
+  awareness_score Int
+  results_json    String
+  created_at      DateTime @default(now())
+}
+
+model PhishingCampaign {
+  id             Int      @id @default(autoincrement())
+  campaign_name  String
+  scenario       String
+  difficulty     String
+  detection_rate Int
+  red_flags      String
+  created_at     DateTime @default(now())
+}
+
+model PasswordAnalysis {
+  id                   Int      @id @default(autoincrement())
+  user_id              Int
+  user                 User     @relation(fields: [user_id], references: [id])
+  password_hash        String
+  strength_score       Int
+  estimated_crack_time String
+  vulnerabilities_json String
+  created_at           DateTime @default(now())
+}
